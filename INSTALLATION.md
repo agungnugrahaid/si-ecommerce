@@ -148,7 +148,35 @@ docker run --rm -u $(id -u):$(id -g) -v $(pwd):/app -w /app composer:latest php 
 
 ---
 
-## 5. Recommended Architecture for Lecturer E-Commerce
+## 5. Live Domain Setup (`ecommerce.tugaskuliah.id`)
+
+The server uses **Nginx Proxy Manager** (running in the `gateway-nginx-proxy-1` container connected to the Docker network `proxy-nw`).
+
+### Automatic Configuration Applied to Laravel
+1. **Network Bridge:** The `laravel.test` container is attached to both `sail` and external `proxy-nw` in `compose.yaml`.
+2. **Reverse Proxy Trust:** Configured `$middleware->trustProxies(at: '*')` in `bootstrap/app.php` so HTTPS headers and SSL termination from Nginx Proxy Manager are handled correctly.
+3. **App URL:** Updated `APP_URL=https://ecommerce.tugaskuliah.id` in `.env`.
+
+### Connecting via Nginx Proxy Manager (Port 81)
+To make the domain live with SSL:
+1. Open Nginx Proxy Manager dashboard at **`http://<SERVER_IP>:81`**.
+2. Go to **Proxy Hosts** → **Add Proxy Host**.
+3. Fill in the **Details** tab:
+   - **Domain Names:** `ecommerce.tugaskuliah.id`
+   - **Scheme:** `http`
+   - **Forward Hostname / IP:** `ecommerce-laravel.test-1`
+   - **Forward Port:** `80`
+   - Check **Cache Assets**, **Block Common Exploits**, and **Websockets Support**.
+4. Switch to the **SSL** tab:
+   - **SSL Certificate:** *Request a new SSL Certificate* (Let's Encrypt)
+   - Check **Force SSL**
+   - Check **HTTP/2 Support**
+   - Check **I Agree to the Let's Encrypt Terms of Service**
+5. Click **Save**.
+
+---
+
+## 6. Recommended Architecture for Lecturer E-Commerce
 
 For an **E-Commerce platform for Lecturers** (selling digital courses, lecture notes, academic consultations, research papers, or workshops), the suggested structure is:
 
@@ -183,7 +211,7 @@ For an **E-Commerce platform for Lecturers** (selling digital courses, lecture n
 
 ---
 
-## 6. Daily Cheat Sheet
+## 7. Daily Cheat Sheet
 
 | Action | Command |
 | :--- | :--- |
