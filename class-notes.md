@@ -15,3 +15,34 @@ Struktur Table
         - footer.blade.php - Footer
         - scripts.blade.php - Scripts
 - routes/web.php
+
+Buat Controller Baru
+> php artisan make:controller Admin\DashboardController --class="Admin\DashboardController"
+> php artisan make:controller Admin\DashboardController
+
+Atau kalau dalam environment docker
+> ./vendor/bin/sail bash
+>php artisan make:controller Admin\DashboardController
+
+### Kemudian add di Route /routes/web.php
+
+-- Line 9
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+
+-- Line 25
+// Grup Panel Backend Admin
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+});
+
+### Run Command
+$ php artisan optimize
+
+   INFO  Caching framework bootstrap, configuration, and metadata.  
+
+  config .............................................................................................................................. 16.72ms DONE
+  events ............................................................................................................................... 1.79ms DONE
+  routes .............................................................................................................................. 75.31ms DONE
+  views .............................................................................................................................. 383.71ms DONE
+
+###
