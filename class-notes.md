@@ -1,0 +1,17 @@
+This Week (Week6)
+- Bootstrap 5 - https://getbootstrap.com/docs/5.3/examples/blog/
+- Adminlte - adminlte.io/themes/v3/index2.html
+
+Login Page
+- User table
+- Role table
+- Login Table
+
+Struktur Table
+- resources/views/admin/layout.blade.php - Layout utama
+    - partials/
+        - sidebar.blade.php - Sidebar
+        - header.blade.php - Header
+        - footer.blade.php - Footer
+        - scripts.blade.php - Scripts
+- routes/web.php
