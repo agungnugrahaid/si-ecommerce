@@ -1,13 +1,9 @@
-This Week (Week6)
+## This Week (Week6)
+Aplikasi
 - Bootstrap 5 - https://getbootstrap.com/docs/5.3/examples/blog/
 - Adminlte - adminlte.io/themes/v3/index2.html
 
-Login Page
-- User table
-- Role table
-- Login Table
-
-Struktur Table
+Struktur Direktori
 - resources/views/admin/layout.blade.php - Layout utama
     - partials/
         - sidebar.blade.php - Sidebar
@@ -45,4 +41,7 @@ $ php artisan optimize
   routes .............................................................................................................................. 75.31ms DONE
   views .............................................................................................................................. 383.71ms DONE
 
-###
+### Buka Admin Dashboard di web
+https://ecommerce.tugaskuliah.id/admin/dashboard
+
+## Week 7 - Laravel Auth

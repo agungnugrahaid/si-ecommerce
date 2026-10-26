@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.storefront')
 
 @section('title', 'Kategori Produk - Official Store Prodi SI UMBY')
 

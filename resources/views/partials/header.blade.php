@@ -49,15 +49,33 @@
                     </span>
                 </a>
 
-                <!-- Autentikasi / Portal Mahasiswa -->
-                <a href="#" class="text-sm font-semibold text-slate-600 hover:text-blue-700 transition">
+            <!-- Autentikasi Breeze -->
+            @auth
+                <!-- Kondisi: Pengguna Sudah Login (Bisa Mahasiswa atau Admin) -->
+                <div class="flex items-center gap-3">
+                    <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}" 
+                    class="text-sm font-semibold text-blue-900 hover:text-blue-700 transition flex items-center gap-1">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span>Halo, {{ strtok(Auth::user()->name, " ") }}</span>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit" class="text-xs text-rose-600 font-semibold hover:underline bg-rose-50 px-2 py-1 rounded">
+                            Keluar
+                        </button>
+                    </form>
+                </div>
+            @else
+                <!-- Kondisi: Pengunjung Belum Login -->
+                <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-600 hover:text-blue-700 transition">
                     Masuk
                 </a>
-                <a href="#" class="hidden sm:inline-block px-4 py-2 text-sm font-semibold text-white bg-blue-700 
-                hover:bg-blue-800 rounded-lg shadow-sm transition">
+                <a href="{{ route('register') }}" class="hidden sm:inline-block px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition">
                     Daftar Akun
                 </a>
-            </div>
+            @endauth
         </div>
 
         <!-- 3. Navigasi Utama Header: Kategori, Produk, & Tentang (Tanpa Sub-menu) -->
