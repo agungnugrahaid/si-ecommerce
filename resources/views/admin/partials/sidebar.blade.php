@@ -33,12 +33,20 @@
           </a>
         </li>
 
-        <li class="nav-item">
+        <!-- <li class="nav-item">
           <a href="#" class="nav-link">
             <i class="nav-icon fas fa-box-open"></i>
             <p>Daftar Produk & Modul</p>
           </a>
-        </li>
+        </li> -->
+
+        <li class="nav-item">
+       <a href="{{ route('admin.produk.index') }}" class="nav-link 
+       {{ request()->routeIs('admin.produk.*') ? 'active' : '' }}">
+         <i class="nav-icon fas fa-box-open"></i>
+         <p>Daftar Produk & Modul</p>
+       </a>
+     </li>
 
         <!-- Header: Transaksi & Loket Kampus -->
         <li class="nav-header">TRANSAKSI & PESANAN</li>

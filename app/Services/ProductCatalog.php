@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
 class ProductCatalog
 {
     /**
@@ -37,10 +40,212 @@ class ProductCatalog
         ];
     }
 
+     /**
+     * Mengambil Daftar Produk Secara Live dari Cloud Firebase Realtime Database
+     */
+    public static function getProducts(): array
+    {
+        $databaseUrl = rtrim((string) config('services.firebase.database_url'), '/');
+        if (empty($databaseUrl)) {
+            return self::getDefaultProducts();
+        }
+        try {
+            $response = Http::timeout(10)->get("{$databaseUrl}/products.json");
+            if ($response->successful() && is_array($response->json())) {
+                $rawProducts = $response->json();
+                $products = [];
+                foreach ($rawProducts as $key => $item) {
+                    if (!is_array($item)) {
+                        continue;
+                    }
+                    $products[] = self::normalizeProduct($item, (string) $key);
+                }
+                // Urutkan berdasarkan ID produk agar konsisten di halaman katalog
+                usort($products, fn($a, $b) => ($a['id'] ?? 0) <=> ($b['id'] ?? 0));
+                return $products;
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengambil produk dari Firebase, beralih ke data 
+            lokal: ' . $e->getMessage());
+        }
+        return self::getDefaultProducts();
+    }
+    /**
+     * Normalisasi atribut JSON Firebase (mencegah error karena Firebase
+     * otomatis menghapus field bernilai null seperti 'diskon')
+     */
+    private static function normalizeProduct(array $item, string $firebaseKey = ''): array
+    {
+        return [
+            'firebase_key'  => $firebaseKey,
+            'id'            => (int) ($item['id'] ?? 0),
+            'nama'          => (string) ($item['nama'] ?? 'Produk Tanpa Nama'),
+            'kategori_slug' => (string) ($item['kategori_slug'] ?? 'merchandise'),
+            'kategori'      => (string) ($item['kategori'] ?? 'Merchandise & Apparel'),
+            'harga_asli'    => (int) ($item['harga_asli'] ?? $item['harga'] ?? 0),
+            'harga'         => (int) ($item['harga'] ?? 0),
+            'diskon'        => $item['diskon'] ?? null,
+            'is_promo'      => filter_var($item['is_promo'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'is_new'        => filter_var($item['is_new'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'tag'           => $item['tag'] ?? null,
+            'rating'        => (string) ($item['rating'] ?? '5.0'),
+            'reviews'       => (int) ($item['reviews'] ?? 0),
+            'terjual'       => (int) ($item['terjual'] ?? 0),
+            'sisa_stok'     => (int) ($item['sisa_stok'] ?? 0),
+            'icon_path'     => (string) ($item['icon_path'] ?? 
+            'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'),
+        ];
+    }
+
+    /**
+     * Fungsi CRUD Produk ke Firebase
+     */
+    public static function findByKey(string $firebaseKey): ?array
+    {
+        $databaseUrl = rtrim((string) config('services.firebase.database_url'), '/');
+        if (empty($databaseUrl) || empty($firebaseKey)) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(10)->get("{$databaseUrl}/products/{$firebaseKey}.json");
+            if ($response->successful() && is_array($response->json())) {
+                return self::normalizeProduct($response->json(), $firebaseKey);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengambil detail produk dari Firebase: ' . $e->getMessage());
+        }
+
+        return null;
+    }
+
+    /**
+     * Menambah Produk Baru ke Firebase Realtime Database
+     */
+    public static function createProduct(array $data): bool
+    {
+        $databaseUrl = rtrim((string) config('services.firebase.database_url'), '/');
+        if (empty($databaseUrl)) {
+            return false;
+        }
+
+        // Hitung ID numerik berikutnya agar unik dan urut
+        $existing = self::getProducts();
+        $maxId = 0;
+        foreach ($existing as $item) {
+            if (($item['id'] ?? 0) > $maxId) {
+                $maxId = (int) $item['id'];
+            }
+        }
+        $nextId = $maxId + 1;
+        $firebaseKey = 'prod_' . str_pad((string) $nextId, 2, '0', STR_PAD_LEFT);
+
+        $payload = self::buildFirebasePayload($data, [
+            'id'      => $nextId,
+            'rating'  => '5.0',
+            'reviews' => 0,
+            'terjual' => 0,
+        ]);
+
+        try {
+            $response = Http::timeout(10)->put("{$databaseUrl}/products/{$firebaseKey}.json", $payload);
+            return $response->successful();
+        } catch (\Throwable $e) {
+            Log::error('Gagal menambah produk ke Firebase: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Memperbarui Data Produk di Firebase Realtime Database
+     */
+    public static function updateProduct(string $firebaseKey, array $data): bool
+    {
+        $databaseUrl = rtrim((string) config('services.firebase.database_url'), '/');
+        $existing = self::findByKey($firebaseKey);
+
+        if (empty($databaseUrl) || !$existing) {
+            return false;
+        }
+
+        $payload = self::buildFirebasePayload($data, [
+            'id'      => $existing['id'],
+            'rating'  => $existing['rating'],
+            'reviews' => $existing['reviews'],
+            'terjual' => $existing['terjual'],
+        ]);
+
+        try {
+            $response = Http::timeout(10)->put("{$databaseUrl}/products/{$firebaseKey}.json", $payload);
+            return $response->successful();
+        } catch (\Throwable $e) {
+            Log::error('Gagal memperbarui produk di Firebase: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Menghapus Produk dari Firebase Realtime Database
+     */
+    public static function deleteProduct(string $firebaseKey): bool
+    {
+        $databaseUrl = rtrim((string) config('services.firebase.database_url'), '/');
+        if (empty($databaseUrl) || empty($firebaseKey)) {
+            return false;
+        }
+
+        try {
+            $response = Http::timeout(10)->delete("{$databaseUrl}/products/{$firebaseKey}.json");
+            return $response->successful();
+        } catch (\Throwable $e) {
+            Log::error('Gagal menghapus produk di Firebase: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Menyusun payload JSON bersih sebelum dikirim ke Firebase
+     */
+    private static function buildFirebasePayload(array $data, array $meta): array
+    {
+        $categories = collect(self::getCategories())->keyBy('slug');
+        $category = $categories->get($data['kategori_slug']) ?? $categories->first();
+
+        $harga = (int) $data['harga'];
+        $hargaAsli = !empty($data['harga_asli']) ? (int) $data['harga_asli'] : $harga;
+        if ($hargaAsli < $harga) {
+            $hargaAsli = $harga;
+        }
+
+        $isPromo = !empty($data['is_promo']) && $hargaAsli > $harga;
+        $diskon = $isPromo
+            ? round((($hargaAsli - $harga) / $hargaAsli) * 100) . '%'
+            : null;
+
+        return [
+            'id'            => (int) $meta['id'],
+            'nama'          => trim((string) $data['nama']),
+            'kategori_slug' => $category['slug'],
+            'kategori'      => $category['nama'],
+            'harga_asli'    => $hargaAsli,
+            'harga'         => $harga,
+            'diskon'        => $diskon,
+            'is_promo'      => $isPromo,
+            'is_new'        => !empty($data['is_new']),
+            'tag'           => !empty($data['tag']) ? trim((string) $data['tag']) : null,
+            'rating'        => (string) $meta['rating'],
+            'reviews'       => (int) $meta['reviews'],
+            'terjual'       => (int) $meta['terjual'],
+            'sisa_stok'     => (int) $data['sisa_stok'],
+            'icon_path'     => $category['icon_path'],
+        ];
+    }
+
+    
     /**
      * Daftar Semua Produk Toko SI UMBY
      */
-    public static function getProducts(): array
+    public static function getDefaultProducts(): array
     {
         return [
             // 1. Merchandise
