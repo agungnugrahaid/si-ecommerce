@@ -2,15 +2,40 @@
 
 namespace App\Services;
 
+use App\Models\Category;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class ProductCatalog
 {
     /**
-     * Daftar Kategori Resmi Toko SI UMBY
+     * Daftar Kategori Resmi Toko SI UMBY (dari tabel MySQL `categories`).
+     * Jika tabel belum dimigrasi / masih kosong, dipakai daftar bawaan.
      */
     public static function getCategories(): array
+    {
+        try {
+            $rows = Category::orderBy('urutan')->orderBy('id')->get();
+
+            if ($rows->isNotEmpty()) {
+                return $rows->map(fn (Category $c) => [
+                    'slug' => $c->slug,
+                    'nama' => $c->nama,
+                    'deskripsi' => (string) $c->deskripsi,
+                    'icon_path' => (string) $c->icon_path,
+                ])->all();
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Gagal membaca kategori dari MySQL: ' . $e->getMessage());
+        }
+
+        return self::getDefaultCategories();
+    }
+
+    /**
+     * Kategori bawaan (cadangan jika database belum siap).
+     */
+    public static function getDefaultCategories(): array
     {
         return [
             [

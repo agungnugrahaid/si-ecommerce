@@ -8,6 +8,7 @@ use App\Http\Controllers\TentangController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\ProdukController as AdminProdukController;
+use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
 use App\Http\Middleware\AdminMiddleware;
 
 
@@ -46,6 +47,9 @@ Route::middleware('auth')->group(function () {
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', AdminMiddleware::class])->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::resource('kategori', AdminKategoriController::class)
+        ->except(['show']);
 
     Route::resource('produk', AdminProdukController::class)
         ->except(['show'])

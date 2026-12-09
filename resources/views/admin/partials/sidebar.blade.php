@@ -27,7 +27,7 @@
         <li class="nav-header">MANAJEMEN KATALOG</li>
 
         <li class="nav-item">
-          <a href="#" class="nav-link">
+          <a href="{{ route('admin.kategori.index') }}" class="nav-link {{ request()->routeIs('admin.kategori.*') ? 'active' : '' }}">
             <i class="nav-icon fas fa-tags"></i>
             <p>Kategori Produk</p>
           </a>
