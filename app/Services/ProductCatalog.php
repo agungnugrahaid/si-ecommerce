@@ -15,7 +15,7 @@ class ProductCatalog
     public static function getCategories(): array
     {
         try {
-            $rows = Category::orderBy('urutan')->orderBy('id')->get();
+            $rows = Category::orderBy('id')->get();
 
             if ($rows->isNotEmpty()) {
                 return $rows->map(fn (Category $c) => [

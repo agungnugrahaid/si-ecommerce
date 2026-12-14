@@ -9,10 +9,10 @@
 @endsection
 
 @section('content')
-<div class="card card-primary card-outline">
+<div class="card card-success card-outline">
   <div class="card-header">
     <h3 class="card-title font-weight-bold">
-      <i class="fas fa-plus-circle mr-1"></i> Form Kategori Baru
+      <i class="fas fa-plus-circle mr-1"></i> Form Kategori Baru (Simpan ke MySQL)
     </h3>
   </div>
 
@@ -26,7 +26,7 @@
       <a href="{{ route('admin.kategori.index') }}" class="btn btn-secondary">
         <i class="fas fa-arrow-left mr-1"></i> Kembali
       </a>
-      <button type="submit" class="btn btn-primary">
+      <button type="submit" class="btn btn-success">
         <i class="fas fa-save mr-1"></i> Simpan Kategori
       </button>
     </div>

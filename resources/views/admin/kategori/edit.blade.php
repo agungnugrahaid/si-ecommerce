@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('title', 'Edit Kategori')
-@section('page-title', 'Edit Kategori')
+@section('page-title', 'Edit Kategori: ' . $category->nama)
 
 @section('breadcrumb')
   <li class="breadcrumb-item"><a href="{{ route('admin.kategori.index') }}">Kategori Produk</a></li>
@@ -12,7 +12,7 @@
 <div class="card card-warning card-outline">
   <div class="card-header">
     <h3 class="card-title font-weight-bold">
-      <i class="fas fa-edit mr-1"></i> Edit Kategori: {{ $category->nama }}
+      <i class="fas fa-edit mr-1"></i> Ubah Data Kategori (#{{ $category->id }})
     </h3>
   </div>
 
