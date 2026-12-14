@@ -76,7 +76,7 @@
   </div>
 </div>
 
-<div class="row align-items-center">
+<div class="row align-items-center mb-3">
   <div class="col-md-4">
     <div class="form-group">
       <label for="tag">Label / Tag Singkat (Opsional)</label>
@@ -108,3 +108,76 @@
     </div>
   </div>
 </div>
+
+<div class="form-group">
+  <label for="deskripsi">Deskripsi Produk / Modul (Opsional)</label>
+  <textarea name="deskripsi" id="deskripsi" rows="3"
+            class="form-control @error('deskripsi') is-invalid @enderror"
+            placeholder="Jelaskan bahan, ukuran, isi modul praktikum, atau ketentuan pengambilan...">
+            {{ old('deskripsi', $product['deskripsi'] ?? '') }}</textarea>
+  @error('deskripsi')<div class="invalid-feedback">{{ $message }}</div>@enderror
+</div>
+<hr>
+
+@php
+  $existingImgUrl = isset($product['gambar']) ? App\Services\ProductCatalog::imageUrl($product['gambar']) : null;
+@endphp
+
+<div class="row align-items-start">
+  <div class="col-md-7">
+    <div class="form-group">
+      <label for="gambar">Foto Produk (Opsional — JPG, PNG, WebP, maks. 2MB)</label>
+      <div class="custom-file">
+        <input type="file" name="gambar" id="gambar" accept="image/jpeg,image/png,image/webp"
+               class="custom-file-input @error('gambar') is-invalid @enderror">
+        <label class="custom-file-label" for="gambar">Pilih file gambar...</label>
+      </div>
+      @error('gambar')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+      <small class="form-text text-muted">
+        Jika kosong, etalase toko akan otomatis memakai ikon kategori.
+      </small>
+    </div>
+
+    @if($existingImgUrl)
+      <div class="form-check mt-2">
+        <input type="checkbox" class="form-check-input" id="hapus_gambar" name="hapus_gambar" value="1">
+        <label class="form-check-label text-danger" for="hapus_gambar">
+          Hapus foto produk saat ini
+        </label>
+      </div>
+    @endif
+  </div>
+
+  <div class="col-md-5">
+    <label class="d-block">Preview Foto:</label>
+    <div class="border rounded bg-light d-flex align-items-center justify-content-center p-2" style="width: 140px; height: 140px;">
+      <img id="preview_gambar"
+           src="{{ $existingImgUrl ?? '' }}"
+           alt="Preview Produk"
+           class="{{ $existingImgUrl ? '' : 'd-none' }} img-fluid rounded"
+           style="max-height: 124px; object-fit: cover;">
+      <span id="preview_placeholder" class="text-muted small text-center {{ $existingImgUrl ? 'd-none' : '' }}">
+        <i class="far fa-image fa-2x d-block mb-1"></i>
+        Belum ada foto
+      </span>
+    </div>
+  </div>
+</div>
+
+@push('scripts')
+<script>
+  document.getElementById('gambar').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    const label = e.target.nextElementSibling;
+    const img = document.getElementById('preview_gambar');
+    const placeholder = document.getElementById('preview_placeholder');
+
+    if (file) {
+      label.textContent = file.name;
+      img.src = URL.createObjectURL(file);
+      img.classList.remove('d-none');
+      placeholder.classList.add('d-none');
+    }
+  });
+</script>
+@endpush

@@ -14,30 +14,24 @@
 
     <!-- Grid 4 Kolom Produk Terbaru -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        @forelse ($latestProducts ?? [] as $item)
+                @forelse ($latestProducts ?? [] as $item)
+            @php $itemKey = !empty($item['firebase_key']) ? $item['firebase_key'] : $item['id']; @endphp
             <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden hover:shadow-lg
              transition-all 
             duration-200 flex flex-col group">
                 
-                <!-- Gambar Produk Mockup Clean -->
-                <div class="relative aspect-square bg-slate-50 flex items-center justify-center p-6 
-                border-b border-slate-100 
-                overflow-hidden">
-                    <span class="absolute top-3 left-3 bg-slate-900 text-white text-[11px]
-                    font-medium px-2 py-0.5 rounded 
-                    shadow-2xs">
+                <!-- Gambar Produk -->
+                <a href="{{ route('produk.detail', $itemKey) }}"
+                   class="block relative aspect-square bg-slate-50 flex items-center justify-center 
+                   {{ !empty($item['gambar']) ? '' : 'p-6' }} 
+                   border-b border-slate-100 overflow-hidden">
+                    <span class="absolute top-3 left-3 z-10 bg-slate-900 text-white text-[11px]
+                    font-medium px-2 py-0.5 rounded shadow-2xs">
                         {{ $item['tag'] ?? 'Baru' }}
                     </span>
 
-                    <div class="w-16 h-16 rounded-xl bg-white text-slate-700 flex items-center 
-                    justify-center shadow-xs border 
-                    border-slate-200/50 group-hover:scale-105 transition-transform duration-200">
-                        <svg class="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
-                             d="{{ $item['icon_path'] }}"/>
-                        </svg>
-                    </div>
-                </div>
+                    @include('partials.product-image', ['item' => $item])
+                </a>
 
                 <!-- Konten Produk -->
                 <div class="p-4 sm:p-5 flex flex-col flex-grow">
@@ -54,7 +48,9 @@
                     <h4 class="font-semibold text-slate-900 text-sm leading-snug line-clamp-2 
                     group-hover:text-blue-900 
                     transition-colors">
-                        {{ $item['nama'] }}
+                        <a href="{{ route('produk.detail', $itemKey) }}" class="hover:underline">
+                            {{ $item['nama'] }}
+                        </a>
                     </h4>
 
                     <div class="mt-auto pt-4">

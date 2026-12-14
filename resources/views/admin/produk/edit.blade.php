@@ -16,7 +16,8 @@
     </h3>
   </div>
 
-  <form action="{{ route('admin.produk.update', $product['firebase_key']) }}" method="POST">
+  <form action="{{ route('admin.produk.update', $product['firebase_key']) }}" 
+  method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
     <div class="card-body">

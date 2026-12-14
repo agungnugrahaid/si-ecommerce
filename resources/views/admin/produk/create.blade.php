@@ -16,7 +16,7 @@
     </h3>
   </div>
 
-  <form action="{{ route('admin.produk.store') }}" method="POST">
+  <form action="{{ route('admin.produk.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="card-body">
       @include('admin.produk._form')

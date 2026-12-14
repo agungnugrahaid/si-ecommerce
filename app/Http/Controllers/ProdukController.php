@@ -61,4 +61,27 @@ class ProdukController extends Controller
             'totalResults' => count($products),
         ]);
     }
+
+    /**
+     * Menampilkan Halaman Detail Satu Produk (by firebase_key atau id numerik)
+     */
+    public function show(string $key)
+    {
+        $product = ProductCatalog::findByKeyOrId($key);
+
+        abort_if($product === null, 404, 'Produk tidak ditemukan.');
+
+        // Produk lain di kategori yang sama (maksimal 4)
+        $related = array_values(array_filter(
+            ProductCatalog::getProducts(),
+            fn ($p) => $p['kategori_slug'] === $product['kategori_slug']
+                && ($p['firebase_key'] ?? $p['id']) !== ($product['firebase_key'] ?: $product['id'])
+        ));
+        $related = array_slice($related, 0, 4);
+
+        return view('produk-detail', [
+            'product' => $product,
+            'related' => $related,
+        ]);
+    }
 }

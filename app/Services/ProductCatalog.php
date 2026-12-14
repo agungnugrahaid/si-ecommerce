@@ -5,35 +5,34 @@ namespace App\Services;
 use App\Models\Category;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 class ProductCatalog
 {
-    /**
-     * Daftar Kategori Resmi Toko SI UMBY (dari tabel MySQL `categories`).
-     * Jika tabel belum dimigrasi / masih kosong, dipakai daftar bawaan.
+   /**
+     * Daftar Kategori Resmi Toko SI UMBY (Live dari MySQL, dengan cadangan statis)
      */
     public static function getCategories(): array
     {
         try {
-            $rows = Category::orderBy('id')->get();
+            if (Schema::hasTable('categories')) {
+                $categories = Category::orderBy('id')
+                    ->get(['id', 'slug', 'nama', 'deskripsi', 'icon_path'])
+                    ->toArray();
 
-            if ($rows->isNotEmpty()) {
-                return $rows->map(fn (Category $c) => [
-                    'slug' => $c->slug,
-                    'nama' => $c->nama,
-                    'deskripsi' => (string) $c->deskripsi,
-                    'icon_path' => (string) $c->icon_path,
-                ])->all();
+                if (!empty($categories)) {
+                    return $categories;
+                }
             }
         } catch (\Throwable $e) {
-            Log::warning('Gagal membaca kategori dari MySQL: ' . $e->getMessage());
+            Log::warning('Gagal mengambil kategori dari MySQL, beralih ke cadangan lokal: ' . $e->getMessage());
         }
 
         return self::getDefaultCategories();
     }
 
     /**
-     * Kategori bawaan (cadangan jika database belum siap).
+     * Data Cadangan Kategori Lokal (Offline Fallback)
      */
     public static function getDefaultCategories(): array
     {
@@ -47,24 +46,31 @@ class ProductCatalog
             [
                 'slug' => 'modul',
                 'nama' => 'Buku & Modul Praktikum',
-                'deskripsi' => 'Modul panduan praktikum pemrograman web, basis data, dan rekayasa perangkat lunak.',
-                'icon_path' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+                'deskripsi' => 'Modul panduan praktikum pemrograman web, basis data, dan 
+                rekayasa perangkat lunak.',
+                'icon_path' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 
+                5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168
+                 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 
+                 18c-1.746 0-3.332.477-4.5 1.253',
             ],
             [
                 'slug' => 'aksesoris',
                 'nama' => 'Aksesoris & Gadget Kampus',
-                'deskripsi' => 'Lanyard ID card, tumbler stainless grafir, flashdisk kayu, dan perlengkapan harian.',
-                'icon_path' => 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
+                'deskripsi' => 'Lanyard ID card, tumbler stainless grafir, flashdisk kayu, 
+                dan perlengkapan harian.',
+                'icon_path' => 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 
+                7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
             ],
             [
                 'slug' => 'event',
                 'nama' => 'Tiket Event & Seminar',
-                'deskripsi' => 'Tiket workshop hands-on, seminar nasional teknologi informasi, dan sertifikasi.',
-                'icon_path' => 'M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z',
+                'deskripsi' => 'Tiket workshop hands-on, seminar nasional teknologi informasi, 
+                dan sertifikasi.',
+                'icon_path' => 'M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002
+                 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z',
             ],
         ];
     }
-
      /**
      * Mengambil Daftar Produk Secara Live dari Cloud Firebase Realtime Database
      */
@@ -119,6 +125,8 @@ class ProductCatalog
             'sisa_stok'     => (int) ($item['sisa_stok'] ?? 0),
             'icon_path'     => (string) ($item['icon_path'] ?? 
             'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'),
+            'gambar'        => !empty($item['gambar']) ? (string) $item['gambar'] : null,
+            'deskripsi'     => !empty($item['deskripsi']) ? (string) $item['deskripsi'] : null,
         ];
     }
 
@@ -143,6 +151,27 @@ class ProductCatalog
 
         return null;
     }
+
+     /**
+  * Mencari 1 produk berdasarkan firebase_key (prod_01) atau id numerik (1)
+  */
+ public static function findByKeyOrId(string $identifier): ?array
+ {
+     if (str_starts_with($identifier, 'prod_')) {
+         $found = self::findByKey($identifier);
+         if ($found) {
+             return $found;
+         }
+     }
+
+     foreach (self::getProducts() as $product) {
+         if (($product['firebase_key'] ?? '') === $identifier || (string) ($product['id'] ?? '') === $identifier) {
+             return $product;
+         }
+     }
+
+     return null;
+ }
 
     /**
      * Menambah Produk Baru ke Firebase Realtime Database
@@ -170,6 +199,7 @@ class ProductCatalog
             'rating'  => '5.0',
             'reviews' => 0,
             'terjual' => 0,
+            'gambar'  => $data['gambar'] ?? null,
         ]);
 
         try {
@@ -198,6 +228,7 @@ class ProductCatalog
             'rating'  => $existing['rating'],
             'reviews' => $existing['reviews'],
             'terjual' => $existing['terjual'],
+            'gambar'  => array_key_exists('gambar', $data) ? $data['gambar'] : ($existing['gambar'] ?? null),
         ]);
 
         try {
@@ -263,8 +294,27 @@ class ProductCatalog
             'terjual'       => (int) $meta['terjual'],
             'sisa_stok'     => (int) $data['sisa_stok'],
             'icon_path'     => $category['icon_path'],
+             'gambar'        => $meta['gambar'] ?? null,
+             'deskripsi'     => !empty($data['deskripsi']) ? trim((string) $data['deskripsi']) : null,
         ];
     }
+
+     /**
+  * Menghasilkan URL gambar siap pakai (mendukung path storage lokal maupun URL eksternal)
+  */
+ public static function imageUrl(?string $gambar): ?string
+ {
+     if (empty($gambar)) {
+         return null;
+     }
+
+     if (str_starts_with($gambar, 'http://') || str_starts_with($gambar, 'https://') 
+        || str_starts_with($gambar, '/')) {
+         return $gambar;
+     }
+
+     return asset('storage/' . ltrim($gambar, '/'));
+ }
 
     
     /**

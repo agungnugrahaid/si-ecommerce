@@ -34,40 +34,36 @@
 
         <!-- Grid Produk Promo  -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-            @forelse ($promoProducts ?? [] as $item)
+                        @forelse ($promoProducts ?? [] as $item)
+                @php $itemKey = !empty($item['firebase_key']) ? $item['firebase_key'] : $item['id']; @endphp
                 <div class="bg-white rounded-xl border border-slate-200/90 overflow-hidden hover:shadow-lg 
                 transition-all duration-200 flex flex-col group">
                     
                     <!-- Container Gambar & Tag Diskon -->
-                    <div class="relative aspect-[4/3] bg-slate-100 flex items-center 
-                    justify-center p-6 border-b border-slate-100 overflow-hidden">
+                    <a href="{{ route('produk.detail', $itemKey) }}"
+                       class="block relative aspect-[4/3] bg-slate-100 flex items-center 
+                       justify-center {{ !empty($item['gambar']) ? '' : 'p-6' }} border-b border-slate-100 
+                       overflow-hidden">
                         @if (!empty($item['diskon']))
                             <!-- Diskon Badge Minimalis -->
-                            <div class="absolute top-3 left-3 bg-rose-600 text-white font-bold 
-                            text-xs px-2 py-0.5 
-                            rounded shadow-xs tracking-tight">
+                            <div class="absolute top-3 left-3 z-10 bg-rose-600 text-white font-bold 
+                            text-xs px-2 py-0.5 rounded shadow-xs tracking-tight">
                                 -{{ $item['diskon'] }}
                             </div>
                         @endif
 
                         <!-- Badge Kuota Tipis -->
-                        <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-xs 
-                        text-slate-700 text-[11px] 
-                        font-medium px-2 py-0.5 rounded border border-slate-200/80">
+                        <div class="absolute top-3 right-3 z-10 bg-white/90 backdrop-blur-xs 
+                        text-slate-700 text-[11px] font-medium px-2 py-0.5 rounded border border-slate-200/80">
                             Sisa {{ $item['sisa_stok'] }} slot
                         </div>
 
-                        
-                        <div class="w-20 h-20 rounded-2xl bg-white text-slate-700 flex items-center 
-                        justify-center shadow-xs 
-                        border border-slate-200/60 group-hover:scale-105 transition-transform duration-200">
-                            <svg class="w-10 h-10 text-slate-600" fill="none" stroke="currentColor" 
-                            viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" 
-                                d="{{ $item['icon_path'] }}"/>
-                            </svg>
-                        </div>
-                    </div>
+                        @include('partials.product-image', [
+                            'item'     => $item,
+                            'boxSize'  => 'w-20 h-20 rounded-2xl',
+                            'iconSize' => 'w-10 h-10',
+                        ])
+                    </a>
 
                     <!-- Informasi Produk -->
                     <div class="p-5 flex flex-col flex-grow">
@@ -83,7 +79,9 @@
 
                         <h4 class="font-semibold text-slate-900 text-sm leading-snug line-clamp-2 
                         group-hover:text-blue-900 transition-colors">
-                            {{ $item['nama'] }}
+                            <a href="{{ route('produk.detail', $itemKey) }}" class="hover:underline">
+                                {{ $item['nama'] }}
+                            </a>
                         </h4>
 
                         <!-- Harga & Tombol Aksi --> 

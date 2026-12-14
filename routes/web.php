@@ -16,6 +16,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori');
 Route::get('/produk', [ProdukController::class, 'index'])->name('produk');
+Route::get('/produk/{key}', [ProdukController::class, 'show'])->name('produk.detail');
 Route::get('/tentang', [TentangController::class, 'index'])->name('tentang');
 
 
